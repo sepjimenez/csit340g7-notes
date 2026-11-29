@@ -21,14 +21,24 @@ app.get('/notes', async (req, res) => {
 
 app.post('/notes', async (req, res) => {
   const { title, body } = req.body
+
+  const trimmedTitle = title?.trim()
+  const trimmedBody = body?.trim()
+
+  if (!trimmedTitle || !trimmedBody) {
+    return res.status(400).json({ error: 'Title and body are required' })
+  }
+
   const { data, error } = await supabase
     .from('notes')
-    .insert({ title, body })
+    .insert({ title: trimmedTitle, body: trimmedBody })
     .select()
     .single()
+
   if (error) {
     return res.status(500).json({ error: error.message })
   }
+
   res.status(201).json(data)
 })
 
